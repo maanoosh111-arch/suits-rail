@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ORZR — Interactive Suit Showcase</title>
+    <meta
+      name="description"
+      content="Interactive diagonal garment rack showcase and digital archive for tailored menswear suits."
+    />
+    <meta property="og:title" content="ORZR — Interactive Suit Showcase" />
+    <meta
+      property="og:description"
+      content="Interactive diagonal garment rack showcase and digital archive for tailored menswear suits."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Three-Zone Top Navigation Bar -->
+      <header class="top-bar" role="banner">
+        <div class="top-bar__brand-zone">
+          <button type="button" class="brand-wordmark" id="brandHomeBtn" aria-label="ORZR Home">
+            ORZR
+          </button>
+        </div>
+
+        <nav class="top-bar__nav" aria-label="Primary Navigation">
+          <button type="button" class="nav-link is-active" data-view="rack">CLOTHING</button>
+          <button type="button" class="nav-link" data-view="archive">ARCHIVE</button>
+          <button type="button" class="nav-link" data-view="journal">JOURNAL</button>
+          <button type="button" class="nav-link" data-view="about">ABOUT</button>
+        </nav>
+
+        <div class="top-bar__actions">
+          <button type="button" class="utility-btn" id="searchToggleBtn" aria-label="Search collection">
+            <span class="utility-btn__label">SEARCH</span>
+            <svg class="utility-btn__icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.35" />
+              <path d="M13 13L17 17" stroke="currentColor" stroke-width="1.35" stroke-linecap="square" />
+            </svg>
+          </button>
+
+          <button type="button" class="utility-btn" id="bagToggleBtn" aria-label="Open shopping bag">
+            <span class="utility-btn__label">BAG (<span id="bagCountLabel" class="tabular-nums">0</span>)</span>
+            <span class="utility-btn__mobile-count tabular-nums" id="bagCountMobile">0</span>
+          </button>
+
+          <button
+            type="button"
+            class="utility-btn utility-btn--menu"
+            id="menuToggleBtn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+          >
+            <span class="utility-btn__label">MENU</span>
+            <span class="menu-lines" aria-hidden="true">
+              <span></span>
+              <span></span>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Viewport Stage -->
+      <main class="main-stage" id="mainStage">
+        <!-- VIEW 1: DIAGONAL RACK SHOWCASE -->
+        <section class="view-section is-active" id="view-rack" aria-label="Suit Rack Showcase">
+          <div class="rack-layout" id="rackLayout">
+            <!-- Far-Left Vertical Progress Indicator -->
+            <aside class="vertical-progress" aria-label="Garment progress">
+              <span class="vertical-progress__num tabular-nums" id="progressCurrent">01</span>
+              <div class="vertical-progress__track" id="progressTrack" role="tablist" aria-label="Select suit">
+                <div class="vertical-progress__thumb" id="progressThumb"></div>
+              </div>
+              <span class="vertical-progress__num tabular-nums" id="progressTotal">05</span>
+            </aside>
+
+            <!-- Center-Left Diagonal Clothes Rack Stage -->
+            <div class="rack-stage" id="rackStage" tabindex="0" aria-label="Interactive garment rack">
+              <!-- Diagonal Steel Hanging Rail -->
+              <svg
+                class="rack-rail-svg"
+                id="rackRailSvg"
+                viewBox="0 0 1000 760"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="railMetallic" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#1A1A18" />
+                    <stop offset="55%" stop-color="#3E3D39" />
+                    <stop offset="100%" stop-color="#76746D" stop-opacity="0.72" />
+                  </linearGradient>
+                  <linearGradient id="railHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#8F8D86" stop-opacity="0.65" />
+                    <stop offset="100%" stop-color="#EAE8E3" stop-opacity="0.1" />
+                  </linearGradient>
+                </defs>
+                <!-- Ceiling mounting rod -->
+                <line id="railMountLine" x1="360" y1="0" x2="360" y2="62" stroke="#2B2A28" stroke-width="3" />
+                <circle id="railMountRing" cx="360" cy="62" r="5" fill="#1C1C1B" />
+                <!-- Main diagonal rail -->
+                <line
+                  id="railMainLine"
+                  x1="280"
+                  y1="26"
+                  x2="950"
+                  y2="340"
+                  stroke="url(#railMetallic)"
+                  stroke-width="6.5"
+                  stroke-linecap="round"
+                />
+                <line
+                  id="railSpecLine"
+                  x1="280"
+                  y1="24"
+                  x2="950"
+                  y2="338"
+                  stroke="url(#railHighlight)"
+                  stroke-width="1.4"
+                  stroke-linecap="round"
+                />
+                <!-- End cap -->
+                <circle id="railEndCap" cx="950" cy="340" r="4" fill="#5E5C56" />
+              </svg>
+
+              <!-- Garment Items Container -->
+              <div class="rack-items" id="rackItems"></div>
+
+              <!-- Subtle Floor Contact Shadow -->
+              <div class="rack-floor-shadow" aria-hidden="true"></div>
+
+              <!-- Swipe Controls (Desktop & Mobile, Icon-Only) -->
+              <div class="rack-swipe-controls" aria-label="Rack swipe controls">
+                <button type="button" class="rack-arrow-btn" id="mobilePrevBtn" aria-label="Previous suit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M15 6l-6 6 6 6" />
+                  </svg>
+                </button>
+                <button type="button" class="rack-swipe-btn" id="swipeRackBtn" aria-label="Swipe suits">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M7 16l-4-4 4-4M17 8l4 4-4 4M3 12h18" />
+                  </svg>
+                </button>
+                <button type="button" class="rack-arrow-btn" id="mobileNextBtn" aria-label="Next suit">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M9 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Editorial Info & Detail Module -->
+            <aside class="editorial-panel" id="editorialPanel" aria-live="polite">
+              <!-- Summary Mode (Default 00:00–00:07) -->
+              <div class="editorial-summary" id="editorialSummary">
+                <div class="editorial-kicker">
+                  <span class="tabular-nums" id="itemIndexLabel">01 / 05</span>
+                  <span class="kicker-sep" aria-hidden="true">·</span>
+                  <span id="itemCategoryLabel">TAILORED SUIT</span>
+                </div>
+
+                <h1 class="editorial-title" id="itemTitle">TUXEDO</h1>
+
+                <div class="editorial-rule" aria-hidden="true"></div>
+
+                <p class="editorial-description" id="itemDescription" dir="auto"></p>
+
+                <dl class="spec-list">
+                  <div class="spec-row">
+                    <dt>PRICE</dt>
+                    <dd class="tabular-nums" id="itemPrice">2,550 EGP</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>CONSTRUCTION</dt>
+                    <dd id="itemConstruction">Full Canvas · Wool Blend</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>SIZES</dt>
+                    <dd class="tabular-nums">46 / 48 / 50 / 52 / 54</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>AVAILABILITY</dt>
+                    <dd>In Stock · Ready to Ship</dd>
+                  </div>
+                </dl>
+
+                <div class="editorial-actions">
+                  <button type="button" class="text-action-btn" id="viewDetailsBtn">
+                    <span>VIEW DETAILS</span>
+                    <span class="arrow-diag" aria-hidden="true">↗</span>
+                  </button>
+                  <button type="button" class="primary-action-btn" id="quickAddBagBtn">
+                    ADD TO BAG
+                  </button>
+                </div>
+
+                <div class="editorial-pagination">
+                  <button type="button" class="page-arrow-btn" id="prevSuitBtn" aria-label="Previous suit">
+                    ←
+                  </button>
+                  <span class="page-counter tabular-nums" id="bottomCounter">01 / 05</span>
+                  <button type="button" class="page-arrow-btn" id="nextSuitBtn" aria-label="Next suit">
+                    →
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expanded Detail Mode (00:08–00:10) -->
+              <div class="editorial-detail" id="editorialDetail" hidden>
+                <div class="detail-top-row">
+                  <button type="button" class="back-rack-btn" id="backToRackBtn">
+                    <span aria-hidden="true">←</span>
+                    <span>BACK TO RACK</span>
+                  </button>
+                  <span class="detail-index tabular-nums" id="detailIndexLabel">01 / 05</span>
+                </div>
+
+                <h2 class="editorial-title editorial-title--detail" id="detailTitle">TUXEDO</h2>
+                <div class="detail-price-line">
+                  <span class="detail-price tabular-nums" id="detailPrice">2,550 EGP</span>
+                  <span class="detail-stock">In Stock</span>
+                </div>
+
+                <p class="editorial-description" id="detailDescription" dir="auto"></p>
+
+                <!-- Lookbook / Zoom Detail Strip -->
+                <div class="detail-gallery-strip" id="detailGalleryStrip" role="group" aria-label="Suit detail views">
+                  <!-- Populated dynamically with Front, Lapel Crop, Tailoring Crop -->
+                </div>
+
+                <!-- Size Selection -->
+                <div class="size-selector-block">
+                  <div class="size-selector-header">
+                    <span>SELECT SIZE (EU)</span>
+                    <span class="size-selected-readout tabular-nums" id="selectedSizeReadout">Size 50</span>
+                  </div>
+                  <div class="size-grid" id="detailSizeGrid" role="radiogroup" aria-label="Suit size">
+                    <button type="button" class="size-btn" data-size="46">46</button>
+                    <button type="button" class="size-btn" data-size="48">48</button>
+                    <button type="button" class="size-btn is-selected" data-size="50">50</button>
+                    <button type="button" class="size-btn" data-size="52">52</button>
+                    <button type="button" class="size-btn" data-size="54">54</button>
+                  </div>
+                </div>
+
+                <div class="detail-cta-row">
+                  <button type="button" class="primary-action-btn primary-action-btn--full" id="detailAddBagBtn">
+                    ADD TO BAG — <span id="detailBtnPrice" class="tabular-nums">2,550 EGP</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Stage Bottom Caption -->
+          <footer class="stage-footer">
+            <span class="stage-footer__hint">SCROLL · SELECT · EXPLORE</span>
+            <span class="stage-footer__meta">ORZR COLLECTION · GOOGLE SHEETS CATALOG</span>
+          </footer>
+        </section>
+
+        <!-- VIEW 2: SPATIAL ARCHIVE / GRID CANVAS (00:11–00:13) -->
+        <section class="view-section" id="view-archive" aria-label="Digital Archive" hidden>
+          <div class="archive-shell">
+            <div class="archive-header">
+              <div class="archive-header__text">
+                <span class="archive-kicker">DIGITAL ARCHIVE · 05 PIECES</span>
+                <h2 class="archive-title">TAILORED SUIT CATALOG</h2>
+              </div>
+              <div class="archive-filters" role="tablist" aria-label="Price filter">
+                <button type="button" class="filter-tab is-active" data-filter="all">ALL PIECES</button>
+                <button type="button" class="filter-tab" data-filter="essential">UNDER 2,600</button>
+                <button type="button" class="filter-tab" data-filter="atelier">ATELIER 3,000+</button>
+              </div>
+            </div>
+
+            <div class="archive-workspace">
+              <div class="archive-canvas" id="archiveCanvas"></div>
+
+              <!-- Slide-In Right Inspector Drawer (00:12–00:13) -->
+              <aside class="archive-inspector" id="archiveInspector" aria-live="polite" hidden>
+                <div class="inspector-top">
+                  <span class="inspector-kicker tabular-nums" id="inspectorIndex">01 / 05</span>
+                  <button type="button" class="inspector-close" id="inspectorCloseBtn" aria-label="Close inspector">
+                    ✕
+                  </button>
+                </div>
+
+                <div class="inspector-stage">
+                  <img id="inspectorMainImg" src="" alt="" referrerpolicy="no-referrer" />
+                </div>
+
+                <div class="inspector-thumbs" id="inspectorThumbs"></div>
+
+                <div class="inspector-info">
+                  <div class="inspector-title-row">
+                    <h3 class="inspector-title" id="inspectorTitle">TUXEDO</h3>
+                    <span class="inspector-price tabular-nums" id="inspectorPrice">2,550 EGP</span>
+                  </div>
+                  <p class="inspector-desc" id="inspectorDesc" dir="auto"></p>
+
+                  <div class="inspector-actions">
+                    <button type="button" class="primary-action-btn" id="inspectorAddBtn">ADD TO BAG</button>
+                    <button type="button" class="text-action-btn" id="inspectorRackBtn">
+                      <span>VIEW ON RACK</span>
+                      <span aria-hidden="true">↗</span>
+                    </button>
+                  </div>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: EDITORIAL JOURNAL -->
+        <section class="view-section" id="view-journal" aria-label="Atelier Journal" hidden>
+          <div class="editorial-page">
+            <div class="editorial-page__header">
+              <span class="archive-kicker">JOURNAL · SARTORIAL NOTES</span>
+              <h2 class="archive-title">SILHOUETTE &amp; PROPORTION</h2>
+            </div>
+            <div class="journal-grid" id="journalGrid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: ABOUT ATELIER -->
+        <section class="view-section" id="view-about" aria-label="About ORZR" hidden>
+          <div class="editorial-page">
+            <div class="editorial-page__header">
+              <span class="archive-kicker">ATELIER · DIGITAL SHOWROOM</span>
+              <h2 class="archive-title">ORZR TAILORING HOUSE</h2>
+            </div>
+            <div class="about-grid">
+              <div class="about-block">
+                <h3>CURATED ARCHIVE</h3>
+                <p>
+                  Every suit presented in the ORZR interactive showroom is sourced directly from our live
+                  merchandising catalog. Scroll through the diagonal hanging rail, inspect tailoring details,
+                  and reserve your size seamlessly.
+                </p>
+              </div>
+              <div class="about-block">
+                <h3>FIT &amp; MEASUREMENTS</h3>
+                <dl class="spec-list">
+                  <div class="spec-row">
+                    <dt>EU 46 / S</dt>
+                    <dd class="tabular-nums">Chest 92 cm · Waist 78 cm</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>EU 48 / M</dt>
+                    <dd class="tabular-nums">Chest 96 cm · Waist 82 cm</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>EU 50 / L</dt>
+                    <dd class="tabular-nums">Chest 100 cm · Waist 86 cm</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>EU 52 / XL</dt>
+                    <dd class="tabular-nums">Chest 104 cm · Waist 90 cm</dd>
+                  </div>
+                  <div class="spec-row">
+                    <dt>EU 54 / XXL</dt>
+                    <dd class="tabular-nums">Chest 108 cm · Waist 94 cm</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="about-block">
+                <h3>CATALOG SOURCE</h3>
+                <p class="about-sync-status" id="sheetSyncStatus">
+                  Synced with Google Sheets live inventory.
+                </p>
+                <button type="button" class="text-action-btn" id="refreshSheetBtn">
+                  <span>SYNC CATALOG NOW</span>
+                  <span aria-hidden="true">↻</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Search Overlay -->
+      <div class="search-overlay" id="searchOverlay" hidden>
+        <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search suits">
+          <div class="search-input-row">
+            <input
+              type="search"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search by suit name or Arabic description (e.g. Tuxedo, توكسيدو, العمل)..."
+              autocomplete="off"
+            />
+            <button type="button" class="inspector-close" id="searchCloseBtn" aria-label="Close search">
+              ✕
+            </button>
+          </div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </div>
+
+      <!-- Menu Drawer Overlay -->
+      <div class="menu-overlay" id="menuOverlay" hidden>
+        <div class="menu-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+          <div class="menu-drawer__top">
+            <span class="brand-wordmark">ORZR</span>
+            <button type="button" class="inspector-close" id="menuCloseBtn" aria-label="Close menu">✕</button>
+          </div>
+
+          <div class="menu-drawer__links">
+            <button type="button" class="menu-nav-item" data-view="rack">01 · CLOTHING RACK</button>
+            <button type="button" class="menu-nav-item" data-view="archive">02 · DIGITAL ARCHIVE</button>
+            <button type="button" class="menu-nav-item" data-view="journal">03 · JOURNAL</button>
+            <button type="button" class="menu-nav-item" data-view="about">04 · ABOUT ATELIER</button>
+          </div>
+
+          <div class="menu-drawer__suits">
+            <span class="menu-section-label">COLLECTION PIECES</span>
+            <div class="menu-suit-list" id="menuSuitList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide-Over Shopping Bag & Checkout Drawer -->
+      <div class="bag-overlay" id="bagOverlay" hidden>
+        <aside class="bag-drawer" role="dialog" aria-modal="true" aria-label="Shopping Bag">
+          <div class="bag-drawer__header">
+            <div>
+              <span class="archive-kicker">YOUR SELECTION</span>
+              <h2 class="bag-drawer__title">SHOPPING BAG</h2>
+            </div>
+            <button type="button" class="inspector-close" id="bagCloseBtn" aria-label="Close shopping bag">
+              ✕
+            </button>
+          </div>
+
+          <div class="bag-drawer__body" id="bagBody"></div>
+
+          <div class="bag-drawer__footer" id="bagFooter"></div>
+        </aside>
+      </div>
+
+      <!-- Subtle Toast Notification -->
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>
